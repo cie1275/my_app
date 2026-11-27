@@ -1,7 +1,7 @@
 // app/confirm/page.tsx
 'use client'
 
-import { useState, Suspense } from 'react'
+import { useState, Suspense, FormEvent } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { confirmSignUp } from '../../lib/cognito'
 
@@ -13,7 +13,8 @@ function ConfirmForm() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (e?: FormEvent) => {
+    if (e) e.preventDefault()
     setError('')
     setLoading(true)
     try {
@@ -47,38 +48,41 @@ function ConfirmForm() {
           {email} に送信されたコードを入力してください
         </p>
 
-        <input
-          type="text"
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          placeholder="確認コード（6桁）"
-          style={{
-            width: '100%', padding: '14px 16px', borderRadius: '12px',
-            border: '1.5px solid #EEE', fontSize: '14px',
-            outline: 'none', color: '#333', background: '#fff',
-            boxSizing: 'border-box', marginBottom: '12px',
-            textAlign: 'center', letterSpacing: '0.2em',
-          }}
-        />
+        <form onSubmit={handleSubmit}>
+          <input
+            type="text"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            placeholder="確認コード（6桁）"
+            required
+            style={{
+              width: '100%', padding: '14px 16px', borderRadius: '12px',
+              border: '1.5px solid #EEE', fontSize: '14px',
+              outline: 'none', color: '#333', background: '#fff',
+              boxSizing: 'border-box', marginBottom: '12px',
+              textAlign: 'center', letterSpacing: '0.2em',
+            }}
+          />
 
-        {error && (
-          <p style={{ fontSize: '13px', color: '#C0392B', marginBottom: '16px', textAlign: 'center' }}>
-            {error}
-          </p>
-        )}
+          {error && (
+            <p style={{ fontSize: '13px', color: '#C0392B', marginBottom: '16px', textAlign: 'center' }}>
+              {error}
+            </p>
+          )}
 
-        <button
-          onClick={handleSubmit}
-          disabled={loading}
-          style={{
-            width: '100%', padding: '14px', borderRadius: '12px',
-            border: 'none', background: loading ? '#CCC' : '#1A2238',
-            color: '#fff', fontSize: '15px', fontWeight: '600',
-            cursor: loading ? 'not-allowed' : 'pointer',
-          }}
-        >
-          {loading ? '確認中...' : '確認する'}
-        </button>
+          <button
+            type="submit"
+            disabled={loading}
+            style={{
+              width: '100%', padding: '14px', borderRadius: '12px',
+              border: 'none', background: loading ? '#CCC' : '#1A2238',
+              color: '#fff', fontSize: '15px', fontWeight: '600',
+              cursor: loading ? 'not-allowed' : 'pointer',
+            }}
+          >
+            {loading ? '確認中...' : '確認する'}
+          </button>
+        </form>
       </div>
     </main>
   )

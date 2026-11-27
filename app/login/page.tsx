@@ -1,7 +1,7 @@
 // app/login/page.tsx
 'use client'
 
-import { useState } from 'react'
+import { useState, FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { signIn } from '../../lib/cognito'
 
@@ -12,7 +12,8 @@ export default function LoginPage() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (e?: FormEvent) => {
+    if (e) e.preventDefault()
     setError('')
     setLoading(true)
     try {
@@ -24,17 +25,19 @@ export default function LoginPage() {
         body: JSON.stringify({ email }),
       })
       const json = await res.json()
+      
       if (json.userId) {
         localStorage.setItem('db_user_id', String(json.userId))
-        // 初回ログイン時はプロフィール設定へ
+        // 初回ログイン時はプロフィール設定へ、完了していればホームへ
         if (!json.profileCompleted) {
-        router.push('/profile/setup')
+          router.push('/profile/setup')
         } else {
-        router.push('/')
+          router.push('/')
         }
+      } else {
+        // 万が一 userId が取れなかった場合のフォールバック
+        router.push('/')
       }
-
-      router.push('/')
     } catch (err: any) {
       setError(err.message ?? 'ログインに失敗しました')
     } finally {
@@ -60,51 +63,55 @@ export default function LoginPage() {
           ログイン
         </p>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '20px' }}>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="メールアドレス"
-            style={{
-              width: '100%', padding: '14px 16px', borderRadius: '12px',
-              border: '1.5px solid #EEE', fontSize: '14px',
-              outline: 'none', color: '#333', background: '#fff',
-              boxSizing: 'border-box',
-            }}
-          />
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="パスワード"
-            style={{
-              width: '100%', padding: '14px 16px', borderRadius: '12px',
-              border: '1.5px solid #EEE', fontSize: '14px',
-              outline: 'none', color: '#333', background: '#fff',
-              boxSizing: 'border-box',
-            }}
-          />
-        </div>
+        <form onSubmit={handleSubmit}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '20px' }}>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="メールアドレス"
+              required
+              style={{
+                width: '100%', padding: '14px 16px', borderRadius: '12px',
+                border: '1.5px solid #EEE', fontSize: '14px',
+                outline: 'none', color: '#333', background: '#fff',
+                boxSizing: 'border-box',
+              }}
+            />
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="パスワード"
+              required
+              style={{
+                width: '100%', padding: '14px 16px', borderRadius: '12px',
+                border: '1.5px solid #EEE', fontSize: '14px',
+                outline: 'none', color: '#333', background: '#fff',
+                boxSizing: 'border-box',
+              }}
+            />
+          </div>
 
-        {error && (
-          <p style={{ fontSize: '13px', color: '#C0392B', marginBottom: '16px', textAlign: 'center' }}>
-            {error}
-          </p>
-        )}
+          {error && (
+            <p style={{ fontSize: '13px', color: '#C0392B', marginBottom: '16px', textAlign: 'center' }}>
+              {error}
+            </p>
+          )}
 
-        <button
-          onClick={handleSubmit}
-          disabled={loading}
-          style={{
-            width: '100%', padding: '14px', borderRadius: '12px',
-            border: 'none', background: loading ? '#CCC' : '#1A2238',
-            color: '#fff', fontSize: '15px', fontWeight: '600',
-            cursor: loading ? 'not-allowed' : 'pointer', marginBottom: '16px',
-          }}
-        >
-          {loading ? 'ログイン中...' : 'ログイン'}
-        </button>
+          <button
+            type="submit"
+            disabled={loading}
+            style={{
+              width: '100%', padding: '14px', borderRadius: '12px',
+              border: 'none', background: loading ? '#CCC' : '#1A2238',
+              color: '#fff', fontSize: '15px', fontWeight: '600',
+              cursor: loading ? 'not-allowed' : 'pointer', marginBottom: '16px',
+            }}
+          >
+            {loading ? 'ログイン中...' : 'ログイン'}
+          </button>
+        </form>
 
         <p style={{ fontSize: '13px', color: '#AAA', textAlign: 'center' }}>
           アカウントをお持ちでない方は{' '}
