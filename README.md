@@ -12,3 +12,7 @@ ssh -i "latelier-key.pem" ubuntu@<EC2のパブリックIP>
 #npm run build
 # ビルド完了後、以下で起動
 npx next start -H 0.0.0.0 -p 3000
+# https通信をする
+https://lateliercoorde.com
+に接続
+
